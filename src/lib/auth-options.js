@@ -26,6 +26,9 @@ const SESSION_MAX_AGE = 30 * 24 * 60 * 60;
 
 export const authOptions = {
   trustHost: true,
+  pages: {
+    error: "/login",
+  },
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,

@@ -33,6 +33,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 Production deployments require a Neon PostgreSQL connection string in the `DATABASE_URL` environment variable. The account and setup tables are created automatically when their stores are first used. On first setup-store access, existing `data/track-setups.json` content is copied into Neon if its setup table is empty. Local development without `DATABASE_URL` continues to use the ignored JSON files in `data/`.
 
+### Google OAuth
+
+Configure these environment variables in the Vercel production environment:
+
+- `NEXTAUTH_URL=https://mysetups.site`
+- `NEXTAUTH_SECRET=<a long random secret>`
+- `GOOGLE_CLIENT_ID=<Google OAuth client ID>`
+- `GOOGLE_CLIENT_SECRET=<Google OAuth client secret>`
+
+In Google Cloud Console, add `https://mysetups.site/api/auth/callback/google` to the authorized redirect URIs. Keep `http://localhost:3000/api/auth/callback/google` for local development.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

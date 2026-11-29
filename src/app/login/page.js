@@ -17,6 +17,7 @@ function LoginInner() {
   const isRegistrationPage = searchParams.get("mode") === "register";
   const [mode, setMode] = useState(isRegistrationPage ? "register" : "login");
   const redirectTarget = searchParams.get("redirect") || "/setups";
+  const authError = searchParams.get("error");
 
   // Form states
   const [name, setName] = useState("");
@@ -30,7 +31,17 @@ function LoginInner() {
     setMode(isRegistrationPage ? "register" : "login");
     setErrorMsg("");
     setSuccessMsg("");
-  }, [isRegistrationPage]);
+    if (authError) {
+      const messages = {
+        OAuthCallback: "Google ha rifiutato il callback. Verifica dominio e URL di callback autorizzato nella console Google.",
+        OAuthSignin: "Impossibile avviare l'accesso con Google.",
+        OAuthAccountNotLinked: "Questa email e gia associata con un altro metodo di accesso.",
+        AccessDenied: "Google ha negato l'autorizzazione.",
+        Configuration: "Configurazione OAuth non valida. Contatta l'amministratore.",
+      };
+      setErrorMsg(messages[authError] || "Accesso con Google non riuscito.");
+    }
+  }, [isRegistrationPage, authError]);
 
   useEffect(() => {
     if (status === "authenticated" && session?.user) {
