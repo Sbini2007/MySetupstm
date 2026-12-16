@@ -103,8 +103,9 @@ export default function HomePage() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="truncate text-lg font-bold text-white">{latestUpdate.circuit}</h2>
-                      <p className="mt-1 text-xs font-medium text-zinc-400">{latestUpdate.country}</p>
+                      <h2 className="truncate text-lg font-bold text-white">
+                        {latestUpdate.circuit} ({latestUpdate.country})
+                      </h2>
                       <p className="mt-1 text-xs text-zinc-500">{formattedUpdateDate}</p>
                     </div>
                   </div>
@@ -123,8 +124,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className="relative w-full border-t border-white/[0.06] bg-gradient-to-b from-[#0d0b18] via-[#090a12] to-[#090a12]">
-
+        <div className="home-lightning-divider relative w-full bg-linear-to-b from-[#050508] via-[#07070a] to-[#07070a]">
         <div className="flex flex-col">
         <section aria-labelledby="categories-heading" className="order-2 mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mb-8 max-w-2xl">
