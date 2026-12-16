@@ -24,7 +24,12 @@ function sanitizeSessionImage(value) {
 
 const SESSION_MAX_AGE = 30 * 24 * 60 * 60;
 
+if (process.env.NODE_ENV === "production") {
+  process.env.NEXTAUTH_URL = "https://mysetups.site";
+}
+
 export const authOptions = {
+  url: process.env.NEXTAUTH_URL,
   trustHost: true,
   pages: {
     error: "/login",
@@ -80,22 +85,26 @@ export const authOptions = {
   callbacks: {
     async signIn({ user, account }) {
       if (user?.email) {
-        const existing = await getServerUserByEmail(user.email);
-        if (existing) {
-          await patchServerUserOAuth(user.email, {
-            oauthName: user.name,
-            oauthImage: user.image,
-            provider: account?.provider,
-          });
-        } else {
-          await upsertServerUser({
-            email: user.email,
-            name: user.name || user.email.split("@")[0],
-            image: user.image,
-            oauthName: user.name,
-            oauthImage: user.image,
-            provider: account?.provider,
-          });
+        try {
+          const existing = await getServerUserByEmail(user.email);
+          if (existing) {
+            await patchServerUserOAuth(user.email, {
+              oauthName: user.name,
+              oauthImage: user.image,
+              provider: account?.provider,
+            });
+          } else {
+            await upsertServerUser({
+              email: user.email,
+              name: user.name || user.email.split("@")[0],
+              image: user.image,
+              oauthName: user.name,
+              oauthImage: user.image,
+              provider: account?.provider,
+            });
+          }
+        } catch (error) {
+          console.error("OAuth account storage failed", error);
         }
       }
       return true;
@@ -109,18 +118,22 @@ export const authOptions = {
       }
       const email = token.email;
       if (email) {
-        const row = await getServerUserByEmail(email);
-        if (row) {
-          token.premium = Boolean(row.premium);
-          token.admin = Boolean(row.admin || isAdminEmail(email));
-          token.guideAccess = Boolean(row.guideAccess || row.admin || isAdminEmail(email));
-          token.role = row.role || (token.admin ? "admin" : token.premium ? "subscriber" : "user");
-          const displayName = row.name && String(row.name).trim() ? String(row.name).trim() : row.oauthName || token.name;
-          token.name = displayName || token.name || email.split("@")[0];
-          const customPic = sanitizeSessionImage(row.image);
-          const oauthPic = sanitizeSessionImage(row.oauthImage);
-          const sessionPic = sanitizeSessionImage(token.picture);
-          token.picture = customPic || oauthPic || sessionPic || undefined;
+        try {
+          const row = await getServerUserByEmail(email);
+          if (row) {
+            token.premium = Boolean(row.premium);
+            token.admin = Boolean(row.admin || isAdminEmail(email));
+            token.guideAccess = Boolean(row.guideAccess || row.admin || isAdminEmail(email));
+            token.role = row.role || (token.admin ? "admin" : token.premium ? "subscriber" : "user");
+            const displayName = row.name && String(row.name).trim() ? String(row.name).trim() : row.oauthName || token.name;
+            token.name = displayName || token.name || email.split("@")[0];
+            const customPic = sanitizeSessionImage(row.image);
+            const oauthPic = sanitizeSessionImage(row.oauthImage);
+            const sessionPic = sanitizeSessionImage(token.picture);
+            token.picture = customPic || oauthPic || sessionPic || undefined;
+          }
+        } catch (error) {
+          console.error("OAuth session storage lookup failed", error);
         }
       }
       if (token.picture !== undefined) {
