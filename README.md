@@ -44,6 +44,10 @@ Configure these environment variables in the Vercel production environment:
 
 In Google Cloud Console, add `https://mysetups.site/api/auth/callback/google` to the authorized redirect URIs. Keep `http://localhost:3000/api/auth/callback/google` for local development.
 
+### Account race setup archive
+
+Each account can create championship folders and save full setup snapshots for races. A saved entry includes the circuit, race date, setup parameters, and optional notes. The official MySetups race setup can be loaded as a starting point and edited before saving. Setup snapshots are stored in Neon and are private to the account that created them.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

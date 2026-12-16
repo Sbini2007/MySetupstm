@@ -465,7 +465,7 @@ export async function patchServerUserOAuth(email, { oauthName, oauthImage, provi
   return getServerUsers();
 }
 
-export async function updateServerUserProfile(email, { name, image }) {
+export async function updateServerUserProfile(email, { name, image, description }) {
   const user = await findUser(email);
   if (!user) return { ok: false, error: "User not found" };
 
@@ -473,6 +473,9 @@ export async function updateServerUserProfile(email, { name, image }) {
   if (typeof name === "string") {
     const trimmed = name.trim().slice(0, MAX_NAME_LEN);
     next.name = trimmed || next.email?.split("@")[0] || "User";
+  }
+  if (typeof description === "string") {
+    next.description = description.trim().slice(0, 240);
   }
   if (image !== undefined) {
     const trimmed = typeof image === "string" ? image.trim() : "";

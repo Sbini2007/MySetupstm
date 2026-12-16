@@ -15,12 +15,14 @@ export async function GET() {
         email: session.user.email,
         name: session.user.name,
         image: session.user.image || "",
+        description: "",
       });
     }
     return NextResponse.json({
       email: row.email,
       name: row.name || row.oauthName || session.user.name,
-      image: row.image && String(row.image).trim() ? row.image : "",
+      image: row.image && String(row.image).trim() ? row.image : row.oauthImage || session.user.image || "",
+      description: row.description || "",
       oauthFallback: Boolean(row.oauthImage || row.image),
     });
   } catch (error) {
@@ -47,9 +49,10 @@ export async function PATCH(request) {
 
   const name = typeof body.name === "string" ? body.name : undefined;
   const image = body.image !== undefined ? body.image : undefined;
+  const description = typeof body.description === "string" ? body.description : undefined;
 
   try {
-    const result = await updateServerUserProfile(session.user.email, { name, image });
+    const result = await updateServerUserProfile(session.user.email, { name, image, description });
     if (!result.ok) {
       return NextResponse.json({ error: result.error || "Update failed" }, { status: 400 });
     }
@@ -58,7 +61,8 @@ export async function PATCH(request) {
     return NextResponse.json({
       ok: true,
       name: row?.name,
-      image: row?.image && String(row.image).trim() ? row.image : "",
+      image: row?.image && String(row.image).trim() ? row.image : row?.oauthImage || "",
+      description: row?.description || "",
     });
   } catch (error) {
     console.error("Account profile update failed", error);

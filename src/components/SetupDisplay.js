@@ -15,8 +15,10 @@ export default function SetupDisplay({
   trackName = "Circuito",
   slug = "italy-monza",
   track,
+  initialTab = "quali",
+  showTabs = true,
 }) {
-  const [activeTab, setActiveTab] = useState("quali");
+  const [activeTab, setActiveTab] = useState(initialTab);
 
   const currentTrack = useMemo(() => {
     if (track) return track;
@@ -164,25 +166,27 @@ export default function SetupDisplay({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-[#0c0d14] p-1">
-        {SETUP_TABS.map((tab) => {
-          const active = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={`rounded-lg py-3 text-xs font-bold transition-colors ${
-                active
-                  ? "bg-violet-400/15 text-violet-200 shadow-sm ring-1 ring-inset ring-violet-300/20"
-                  : "text-zinc-500 hover:bg-white/[0.04] hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      {showTabs && (
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-[#0c0d14] p-1">
+          {SETUP_TABS.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`rounded-lg py-3 text-xs font-bold transition-colors ${
+                  active
+                    ? "bg-violet-400/15 text-violet-200 shadow-sm ring-1 ring-inset ring-violet-300/20"
+                    : "text-zinc-500 hover:bg-white/[0.04] hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3">
         {parameterSections.map((section) => (
