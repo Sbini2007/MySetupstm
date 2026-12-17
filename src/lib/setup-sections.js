@@ -16,18 +16,18 @@ export const SETUP_SECTIONS = [
     title: "TRASMISSIONE",
     titleEn: "TRANSMISSION",
     fields: [
-      { suffix: "diff_on", label: "Differenziale In Trazione (On-Throttle)", unit: "%", min: 0, max: 100, step: 1, default: 55 },
-      { suffix: "diff_off", label: "Differenziale In Rilascio (Off-Throttle)", unit: "%", min: 0, max: 100, step: 1, default: 50 },
+      { suffix: "diff_on", label: "Differenziale In Trazione (On-Throttle)", unit: "%", min: 0, max: 100, step: 5, default: 55 },
+      { suffix: "diff_off", label: "Differenziale In Rilascio (Off-Throttle)", unit: "%", min: 0, max: 100, step: 5, default: 50 },
     ],
   },
   {
     title: "GEOMETRIA SOSPENSIONI",
     titleEn: "SUSPENSION GEOMETRY",
     fields: [
-      { suffix: "front_camber", label: "Campanatura Anteriore (Front Camber)", unit: "°", min: -3.5, max: -2.5, step: 0.1, default: -2.8 },
-      { suffix: "rear_camber", label: "Campanatura Posteriore (Rear Camber)", unit: "°", min: -2.2, max: -1.0, step: 0.1, default: -1.8 },
-      { suffix: "front_toe", label: "Convergenza Anteriore (Front Toe)", unit: "°", min: 0.0, max: 0.2, step: 0.01, default: 0.05 },
-      { suffix: "rear_toe", label: "Convergenza Posteriore (Rear Toe)", unit: "°", min: 0.1, max: 0.4, step: 0.01, default: 0.15 },
+      { suffix: "front_camber", label: "Campanatura Anteriore (Front Camber)", unit: "°", min: -3.5, max: -2.5, step: 0.1, default: -3.5 },
+      { suffix: "rear_camber", label: "Campanatura Posteriore (Rear Camber)", unit: "°", min: -3.5, max: -2.5, step: 0.1, default: -3.5 },
+      { suffix: "front_toe", label: "Convergenza Anteriore (Front Toe)", unit: "°", min: 0.0, max: 0.2, step: 0.01, default: 0.0 },
+      { suffix: "rear_toe", label: "Convergenza Posteriore (Rear Toe)", unit: "°", min: 0.1, max: 0.25, step: 0.01, default: 0.1 },
     ],
   },
   {
@@ -47,7 +47,7 @@ export const SETUP_SECTIONS = [
     titleEn: "BRAKES",
     fields: [
       { suffix: "brake_pressure", label: "Pressione Freni", unit: "%", min: 0, max: 100, step: 1, default: 100 },
-      { suffix: "brake_bias", label: "Ripartizione Frenata Anteriore", unit: "%", min: 0, max: 100, step: 0.5, default: 54 },
+      { suffix: "brake_bias", label: "Ripartizione Frenata Anteriore", unit: "%", min: 0, max: 100, step: 1, default: 54 },
     ],
   },
   {
@@ -65,13 +65,13 @@ export const SETUP_SECTIONS = [
 export const PARAM_LIMITS = {
   front_wing: { min: 0, max: 50, step: 1 },
   rear_wing: { min: 0, max: 50, step: 1 },
-  diff_on: { min: 0, max: 100, step: 1 },
-  diff_off: { min: 0, max: 100, step: 1 },
+  diff_on: { min: 0, max: 100, step: 5 },
+  diff_off: { min: 0, max: 100, step: 5 },
   engine_braking: { min: 0, max: 100, step: 1 },
   front_camber: { min: -3.5, max: -2.5, step: 0.1 },
-  rear_camber: { min: -2.2, max: -1.0, step: 0.1 },
+  rear_camber: { min: -3.5, max: -2.5, step: 0.1 },
   front_toe: { min: 0.0, max: 0.2, step: 0.01 },
-  rear_toe: { min: 0.1, max: 0.4, step: 0.01 },
+  rear_toe: { min: 0.1, max: 0.25, step: 0.01 },
   front_suspension: { min: 1, max: 41, step: 1 },
   rear_suspension: { min: 1, max: 41, step: 1 },
   front_antiroll: { min: 0, max: 21, step: 1 },
@@ -79,7 +79,7 @@ export const PARAM_LIMITS = {
   front_ride_height: { min: 15, max: 60, step: 1 },
   rear_ride_height: { min: 15, max: 60, step: 1 },
   brake_pressure: { min: 0, max: 100, step: 1 },
-  brake_bias: { min: 0, max: 100, step: 0.5 },
+  brake_bias: { min: 0, max: 100, step: 1 },
   front_left_psi: { min: 23.5, max: 29.5, step: 0.1 },
   front_right_psi: { min: 23.5, max: 29.5, step: 0.1 },
   rear_left_psi: { min: 20.5, max: 26.5, step: 0.1 },
@@ -88,9 +88,15 @@ export const PARAM_LIMITS = {
 
 export function clampValue(suffix, val) {
   const bounds = PARAM_LIMITS[suffix];
-  if (!bounds || typeof val !== "number" || Number.isNaN(val)) return val;
+  if (!bounds || typeof val !== "number" || !Number.isFinite(val)) return val;
   const clamped = Math.max(bounds.min, Math.min(bounds.max, val));
-  return bounds.step < 1 ? Number(clamped.toFixed(2)) : Math.round(clamped);
+  const stepsFromMin = Math.round((clamped - bounds.min) / bounds.step);
+  const steppedValue = bounds.min + stepsFromMin * bounds.step;
+  const precision = Math.max(
+    String(bounds.min).split(".")[1]?.length || 0,
+    String(bounds.step).split(".")[1]?.length || 0
+  );
+  return Number(steppedValue.toFixed(precision));
 }
 
 export const SETUP_TABS = [

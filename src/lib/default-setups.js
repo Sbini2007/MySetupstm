@@ -482,6 +482,9 @@ export function generateFlatSetup(slug) {
       psi = [Number((prof.psi.race[0] + 0.2).toFixed(1)), Number((prof.psi.race[1] + 0.1).toFixed(1))];
     }
 
+    camber = [-3.5, -3.5];
+    toe = [0.0, 0.1];
+
     out[`${p}front_wing`] = wings[0];
     out[`${p}rear_wing`] = wings[1];
     out[`${p}diff_on`] = diff[0];

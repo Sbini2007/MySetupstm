@@ -208,21 +208,56 @@ export default function AdminSetupEditor() {
                         >
                           {field.label}
                         </label>
-                        <output
-                          htmlFor={`setup-${field.suffix}`}
-                          className="shrink-0 text-right font-mono text-[11px] font-semibold tabular-nums text-white"
-                        >
-                          {value}{field.unit}
-                        </output>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <input
+                            key={`${selectedSlug}:${activeTab}:${field.suffix}:${value}`}
+                            id={`setup-${field.suffix}`}
+                            type="text"
+                            inputMode="decimal"
+                            defaultValue={String(value)}
+                            aria-label={`${field.label}: valore`}
+                            onChange={(event) => {
+                              const [integerPart, ...fractionParts] = event.currentTarget.value
+                                .replace(",", ".")
+                                .split(".");
+                              const integerValue = integerPart
+                                .replace(field.min < 0 ? /[^0-9-]/g : /[^0-9]/g, "")
+                                .replace(/(?!^)-/g, "");
+                              const fractionValue = fractionParts.join("").replace(/\D/g, "");
+                              event.currentTarget.value = `${integerValue}${fractionParts.length ? `.${fractionValue}` : ""}`;
+                            }}
+                            onBlur={(event) => {
+                              const rawValue = event.currentTarget.value.trim().replace(",", ".");
+                              const numericValue = Number(rawValue);
+                              if (rawValue && Number.isFinite(numericValue)) {
+                                const nextValue = clampValue(field.suffix, numericValue);
+                                event.currentTarget.value = String(nextValue);
+                                setParamValue(field.suffix, nextValue);
+                              } else {
+                                event.currentTarget.value = String(value);
+                              }
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") event.currentTarget.blur();
+                              if (event.key === "Escape") {
+                                event.currentTarget.value = String(value);
+                                event.currentTarget.blur();
+                              }
+                            }}
+                            className="size-12 rounded-md border border-white/10 bg-black/20 p-1 text-center font-mono text-[11px] tabular-nums text-white outline-none focus:border-violet-400"
+                          />
+                          <span className="w-6 text-[11px] text-zinc-400">{field.unit}</span>
+                        </div>
                       </div>
                       <input
-                        id={`setup-${field.suffix}`}
+                        id={`setup-${field.suffix}-range`}
                         type="range"
                         min={field.min}
                         max={field.max}
                         step={field.step}
                         value={value}
                         onChange={(event) => setParamValue(field.suffix, event.target.value)}
+                        aria-label={`${field.label}: cursore`}
                         className="h-2 w-full cursor-pointer accent-violet-400"
                       />
                     </div>
